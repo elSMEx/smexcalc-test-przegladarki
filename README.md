@@ -1,0 +1,1 @@
+# smexcalc-test-przegladarki
