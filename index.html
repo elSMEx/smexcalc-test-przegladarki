@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>SMExCalc – test przeglądarki</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 16px; line-height: 1.45; color: #1d2430; background: #f5f6f8; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 10px; }
+  p { margin: 6px 0; }
+  .lead { color: #4a5363; }
+  .box { background: #fff; border: 1px solid #d9dde3; border-radius: 8px; padding: 14px 16px; }
+  .notice { background: #eef4fb; border-color: #c4d7ee; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d9dde3; border-radius: 8px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e6e9ee; vertical-align: top; }
+  th { background: #eceff3; font-size: 14px; }
+  tr:last-child td { border-bottom: 0; }
+  td.st { width: 92px; }
+  .why { color: #5b6474; font-size: 14px; }
+  .val { font-family: Consolas, "Courier New", monospace; font-size: 13px; color: #3b4352; word-break: break-word; }
+  .b { display: inline-block; min-width: 70px; text-align: center; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 13px; }
+  .ok { background: #dcf1e2; color: #145c2a; }
+  .no { background: #fbeccd; color: #7a4b00; }
+  .err { background: #f8d9d9; color: #8a1c1c; }
+  .wait { background: #e6e9ee; color: #4a5363; }
+  .step { margin: 12px 0; padding: 12px 14px; background: #fff; border: 1px solid #d9dde3; border-radius: 8px; }
+  .step h3 { margin: 0 0 6px; font-size: 16px; }
+  button { font: inherit; font-size: 15px; padding: 7px 14px; margin: 4px 6px 4px 0; border: 1px solid #9aa3b0; border-radius: 6px; background: #fff; color: #1d2430; cursor: pointer; }
+  button.main { background: #1f5fa8; border-color: #1f5fa8; color: #fff; }
+  button.sel-ok { background: #dcf1e2; border-color: #2f8a4b; }
+  button.sel-no { background: #f8d9d9; border-color: #b33a3a; }
+  textarea { width: 100%; min-height: 220px; font-family: Consolas, "Courier New", monospace; font-size: 13px; padding: 10px; border: 1px solid #c3c9d2; border-radius: 6px; }
+  .small { font-size: 13px; color: #5b6474; }
+  noscript div { background: #f8d9d9; color: #8a1c1c; padding: 14px 16px; border-radius: 8px; font-weight: 600; margin-top: 14px; }
+  @media print {
+    body { background: #fff; }
+    button, .noprint { display: none !important; }
+    textarea { border: 0; min-height: 0; height: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>SMExCalc – test przeglądarki</h1>
+  <p class="lead">Sprawdza, czy przyszła aplikacja SMExCalc może działać na tym komputerze bez instalacji.</p>
+
+  <noscript><div>JavaScript jest wyłączony lub zablokowany. Aplikacja licząca w przeglądarce nie zadziała na tym komputerze. Zapisz tylko ten wynik.</div></noscript>
+
+  <div class="box notice" style="margin-top:14px">
+    <p><strong>Ta strona nie zbiera ani nie wysyła danych.</strong> Nie ma pól na dane pacjentów. Testy działają wyłącznie w tej przeglądarce. Po otwarciu strona pobiera z serwera tylko samą siebie i mały plik testowy <span class="val">sw.js</span>.</p>
+    <p class="small">Serwer, na którym stoi strona, jak każdy serwer WWW może zapisać w dzienniku adres IP i godzinę wejścia.</p>
+  </div>
+
+  <h2>1. Testy automatyczne</h2>
+  <table>
+    <thead><tr><th>Test</th><th>Wynik</th><th>Szczegóły</th></tr></thead>
+    <tbody id="auto"></tbody>
+  </table>
+
+  <h2>2. Testy ręczne</h2>
+  <p class="small">Po każdej próbie zaznacz, czy się udało.</p>
+
+  <div class="step" id="m-pdf">
+    <h3>a) Pobranie pliku PDF</h3>
+    <p>Kliknij przycisk. Powinien pojawić się plik <span class="val">smexcalc-test.pdf</span> do pobrania lub otwarcia.</p>
+    <button class="main" id="btn-pdf" type="button">Pobierz testowy PDF</button>
+    <p>Czy plik się pobrał i otworzył?
+      <button type="button" data-k="pdf" data-v="tak">Tak</button>
+      <button type="button" data-k="pdf" data-v="nie">Nie</button>
+    </p>
+  </div>
+
+  <div class="step" id="m-tab">
+    <h3>b) PDF w nowej karcie</h3>
+    <p>Kliknij przycisk. Powinna otworzyć się nowa karta z tym samym plikiem.</p>
+    <button class="main" id="btn-tab" type="button">Otwórz PDF w nowej karcie</button>
+    <p>Czy karta z PDF się otworzyła?
+      <button type="button" data-k="tab" data-v="tak">Tak</button>
+      <button type="button" data-k="tab" data-v="nie">Nie</button>
+    </p>
+  </div>
+
+  <div class="step" id="m-print">
+    <h3>c) Druk</h3>
+    <p>Kliknij przycisk. Powinno pojawić się okno drukowania. Nie trzeba drukować, wystarczy sprawdzić, czy jest opcja „Zapisz jako PDF” lub „Microsoft Print to PDF”.</p>
+    <button class="main" id="btn-print" type="button">Otwórz okno drukowania</button>
+    <p>Czy okno drukowania się pojawiło?
+      <button type="button" data-k="print" data-v="tak">Tak</button>
+      <button type="button" data-k="print" data-v="nie">Nie</button>
+    </p>
+    <p>Czy była opcja zapisu do PDF?
+      <button type="button" data-k="printpdf" data-v="tak">Tak</button>
+      <button type="button" data-k="printpdf" data-v="nie">Nie</button>
+    </p>
+  </div>
+
+  <h2>3. Wyniki do przekazania</h2>
+  <p>Skopiuj wyniki i przekaż je dalej. Nie zawierają żadnych danych pacjentów.</p>
+  <button class="main" id="btn-copy" type="button">Kopiuj wyniki</button>
+  <span id="copy-st" class="small"></span>
+  <textarea id="summary" readonly></textarea>
+  <p class="small noprint">Jeśli kopiowanie nie działa, zaznacz tekst ręcznie lub zrób zdjęcie ekranu.</p>
+</main>
+
+<script>window.__es2017 = false;</script>
+<script>async function __t17() { return 1; } window.__es2017 = typeof __t17 === 'function';</script>
+<script>window.__es2020 = false;</script>
+<script>(function () { var o = { a: { b: 1 } }; window.__es2020 = ((o?.a?.b ?? 0) === 1); })();</script>
+
+<script>
+(function () {
+  var rows = [
+    ['https', 'Bezpieczny kontekst (HTTPS)', 'Wymagane do pracy offline i do części funkcji przeglądarki.'],
+    ['es2017', 'JavaScript ES2017', 'Starsze przeglądarki ograniczają wybór narzędzi.'],
+    ['es2020', 'JavaScript ES2020', 'Jak wyżej, nowszy poziom.'],
+    ['wasm', 'WebAssembly', 'Potrzebne tylko przy niektórych technologiach.'],
+    ['intl', 'Polski format liczb', 'Przecinek dziesiętny w wynikach.'],
+    ['ls', 'Pamięć localStorage', 'Informacyjnie. Aplikacja nie będzie zapisywać danych.'],
+    ['idb', 'Pamięć IndexedDB', 'Informacyjnie, jak wyżej.'],
+    ['sw', 'Service worker', 'Warunek pracy offline na tym komputerze.'],
+    ['cache', 'Cache API', 'Warunek pracy offline na tym komputerze.'],
+    ['online', 'Stan sieci', 'Informacyjnie.']
+  ];
+  var results = {};
+  var manual = { pdf: '', tab: '', print: '', printpdf: '' };
+  var manualLabels = { pdf: 'Pobranie PDF', tab: 'PDF w nowej karcie', print: 'Okno drukowania', printpdf: 'Zapis do PDF przy druku' };
+  var labels = { ok: 'TAK', no: 'BRAK', err: 'BŁĄD', wait: 'sprawdzam' };
+  var tbody = document.getElementById('auto');
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    if (text !== undefined) { e.appendChild(document.createTextNode(text)); }
+    return e;
+  }
+
+  var i;
+  for (i = 0; i < rows.length; i++) {
+    var tr = document.createElement('tr');
+    var td1 = el('td');
+    td1.appendChild(el('div', '', rows[i][1]));
+    td1.appendChild(el('div', 'why', rows[i][2]));
+    var td2 = el('td', 'st');
+    td2.appendChild(el('span', 'b wait', labels.wait));
+    td2.id = 's-' + rows[i][0];
+    var td3 = el('td', 'val', '');
+    td3.id = 'd-' + rows[i][0];
+    tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+    tbody.appendChild(tr);
+    results[rows[i][0]] = { st: 'wait', d: '' };
+  }
+
+  function set(key, st, detail) {
+    results[key] = { st: st, d: detail || '' };
+    var s = document.getElementById('s-' + key);
+    var d = document.getElementById('d-' + key);
+    if (s) { s.innerHTML = ''; s.appendChild(el('span', 'b ' + st, labels[st])); }
+    if (d) { d.innerHTML = ''; d.appendChild(document.createTextNode(detail || '')); }
+    summary();
+  }
+
+  function errText(e) {
+    if (!e) { return 'nieznany błąd'; }
+    return (e.name ? e.name + ': ' : '') + (e.message || String(e));
+  }
+
+  function browserInfo() {
+    var parts = [];
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.brands) {
+        var b = navigator.userAgentData.brands, j, s = [];
+        for (j = 0; j < b.length; j++) {
+          if (b[j].brand.indexOf('Not') === -1) { s.push(b[j].brand + ' ' + b[j].version); }
+        }
+        if (s.length) { parts.push(s.join(', ')); }
+      }
+    } catch (e) {}
+    return parts.join('; ');
+  }
+
+  function summary() {
+    var L = [];
+    var d = new Date();
+    L.push('SMExCalc – test przeglądarki');
+    L.push('Data testu: ' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));
+    L.push('Adres strony: ' + location.protocol + '//' + location.host + location.pathname);
+    var bi = browserInfo();
+    if (bi) { L.push('Przeglądarka: ' + bi); }
+    L.push('User-Agent: ' + navigator.userAgent);
+    L.push('Język: ' + (navigator.language || '?') + ' | Okno: ' + window.innerWidth + 'x' + window.innerHeight + ' | Ekran: ' + screen.width + 'x' + screen.height + ' | Skala: ' + (window.devicePixelRatio || 1));
+    L.push('JavaScript: TAK');
+    L.push('');
+    L.push('Testy automatyczne:');
+    var j;
+    for (j = 0; j < rows.length; j++) {
+      var r = results[rows[j][0]];
+      L.push('- ' + rows[j][1] + ': ' + labels[r.st] + (r.d ? ' (' + r.d + ')' : ''));
+    }
+    L.push('');
+    L.push('Testy ręczne:');
+    var k;
+    for (k in manualLabels) {
+      if (manualLabels.hasOwnProperty(k)) {
+        L.push('- ' + manualLabels[k] + ': ' + (manual[k] ? manual[k].toUpperCase() : 'nie sprawdzono'));
+      }
+    }
+    document.getElementById('summary').value = L.join('\n');
+  }
+
+  set('https', window.isSecureContext ? 'ok' : 'no', 'protokół: ' + location.protocol.replace(':', ''));
+  set('es2017', window.__es2017 ? 'ok' : 'no');
+  set('es2020', window.__es2020 ? 'ok' : 'no');
+
+  try {
+    if (typeof WebAssembly !== 'object') {
+      set('wasm', 'no', 'brak obiektu WebAssembly');
+    } else {
+      var mod = new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
+      new WebAssembly.Instance(mod, {});
+      set('wasm', 'ok');
+    }
+  } catch (e) { set('wasm', 'err', errText(e)); }
+
+  try {
+    if (typeof Intl !== 'object' || !Intl.NumberFormat) {
+      set('intl', 'no', 'brak Intl');
+    } else {
+      var f = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(1.5);
+      set('intl', f.indexOf(',') !== -1 ? 'ok' : 'no', '1,5 → ' + f);
+    }
+  } catch (e) { set('intl', 'err', errText(e)); }
+
+  try {
+    var key = 'smexcalc-test';
+    window.localStorage.setItem(key, '1');
+    var got = window.localStorage.getItem(key);
+    window.localStorage.removeItem(key);
+    set('ls', got === '1' ? 'ok' : 'no');
+  } catch (e) { set('ls', 'err', errText(e)); }
+
+  try {
+    if (!window.indexedDB) {
+      set('idb', 'no', 'brak indexedDB');
+    } else {
+      var req = window.indexedDB.open('smexcalc-test', 1);
+      var idbDone = false;
+      req.onsuccess = function () {
+        idbDone = true;
+        try { req.result.close(); window.indexedDB.deleteDatabase('smexcalc-test'); } catch (e) {}
+        set('idb', 'ok');
+      };
+      req.onerror = function () { idbDone = true; set('idb', 'err', errText(req.error)); };
+      setTimeout(function () { if (!idbDone) { set('idb', 'err', 'brak odpowiedzi po 5 s'); } }, 5000);
+    }
+  } catch (e) { set('idb', 'err', errText(e)); }
+
+  try {
+    if (!('serviceWorker' in navigator)) {
+      set('sw', 'no', window.isSecureContext ? 'brak w przeglądarce' : 'brak (strona bez HTTPS)');
+    } else {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
+        return reg.unregister().then(function () { set('sw', 'ok', 'zarejestrowany i usunięty'); });
+      }, function (e) { set('sw', 'err', errText(e)); });
+    }
+  } catch (e) { set('sw', 'err', errText(e)); }
+
+  try {
+    if (!('caches' in window)) {
+      set('cache', 'no', window.isSecureContext ? 'brak w przeglądarce' : 'brak (strona bez HTTPS)');
+    } else {
+      window.caches.open('smexcalc-test').then(function () {
+        return window.caches['delete']('smexcalc-test').then(function () { set('cache', 'ok'); });
+      }, function (e) { set('cache', 'err', errText(e)); });
+    }
+  } catch (e) { set('cache', 'err', errText(e)); }
+
+  set('online', navigator.onLine === false ? 'no' : 'ok', navigator.onLine === false ? 'offline' : 'online');
+
+  function pdfBlob() {
+    var d = new Date();
+    var stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var content = 'BT /F1 18 Tf 72 770 Td (SMExCalc - test pobierania PDF) Tj 0 -30 Td /F1 12 Tf (Plik testowy bez danych medycznych.) Tj 0 -18 Td (Wygenerowano w przegladarce: ' + stamp + ') Tj ET';
+    var objs = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+      '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+      '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'
+    ];
+    var out = '%PDF-1.4\n';
+    var offs = [];
+    var j;
+    for (j = 0; j < objs.length; j++) {
+      offs.push(out.length);
+      out += (j + 1) + ' 0 obj\n' + objs[j] + '\nendobj\n';
+    }
+    var xref = out.length;
+    out += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    for (j = 0; j < offs.length; j++) {
+      out += ('0000000000' + offs[j]).slice(-10) + ' 00000 n \n';
+    }
+    out += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+    return new Blob([out], { type: 'application/pdf' });
+  }
+
+  document.getElementById('btn-pdf').onclick = function () {
+    try {
+      if (window.navigator.msSaveOrOpenBlob) {
+        window.navigator.msSaveOrOpenBlob(pdfBlob(), 'smexcalc-test.pdf');
+        return;
+      }
+      var url = URL.createObjectURL(pdfBlob());
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'smexcalc-test.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    } catch (e) { alert('Błąd: ' + errText(e)); }
+  };
+
+  document.getElementById('btn-tab').onclick = function () {
+    try {
+      var url = URL.createObjectURL(pdfBlob());
+      var w = window.open(url, '_blank');
+      if (!w) { alert('Przeglądarka zablokowała nową kartę.'); }
+    } catch (e) { alert('Błąd: ' + errText(e)); }
+  };
+
+  document.getElementById('btn-print').onclick = function () {
+    try { window.print(); } catch (e) { alert('Błąd: ' + errText(e)); }
+  };
+
+  var btns = document.querySelectorAll('button[data-k]');
+  for (i = 0; i < btns.length; i++) {
+    btns[i].onclick = function () {
+      var k = this.getAttribute('data-k');
+      var v = this.getAttribute('data-v');
+      manual[k] = v;
+      var sib = document.querySelectorAll('button[data-k="' + k + '"]');
+      var j;
+      for (j = 0; j < sib.length; j++) { sib[j].className = ''; }
+      this.className = v === 'tak' ? 'sel-ok' : 'sel-no';
+      summary();
+    };
+  }
+
+  document.getElementById('btn-copy').onclick = function () {
+    var ta = document.getElementById('summary');
+    var st = document.getElementById('copy-st');
+    function fallback() {
+      try {
+        ta.focus(); ta.select();
+        var ok = document.execCommand('copy');
+        st.textContent = ok ? 'Skopiowano.' : 'Kopiowanie zablokowane. Zaznacz tekst ręcznie.';
+      } catch (e) { st.textContent = 'Kopiowanie zablokowane. Zaznacz tekst ręcznie.'; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function () { st.textContent = 'Skopiowano.'; }, fallback);
+    } else { fallback(); }
+  };
+
+  summary();
+})();
+</script>
+</body>
+</html>
